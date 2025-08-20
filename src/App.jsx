@@ -1,48 +1,44 @@
-import { useState, useEffect } from 'react'
-import { Formulario } from './Form';
-import './App.css'
-import { ListadoTareas } from './ListaTareas';
-import { crearTarea } from './lib';
-import { finalizarTarea } from './lib';
-import { eliminarTarea } from './lib';
+import "./App.css";
+import { useState, useEffect } from "react";
+import { Formulario } from "./Form";
+import { ListadoTareas } from "./ListaTareas";
+import { crearTarea, finalizarTarea, eliminarTarea, getTareas } from "./lib";
 
 /**
  * @typedef {Object} Tarea
  * @property {string} titulo
  * @property {string} descripcion - Opcional (quedaría como string vacío)
  * @property {boolean} finalizada
- * @property {Date} vencimiento 
+ * @property {Date} vencimiento
  */
 
 export function App() {
   const [tareas, setTareas] = useState([]);
-  
-  const getTareas = async () => {
-    const res = await fetch("http://localhost:3000/tareas");
-    const data = await res.json();
-    setTareas(data.map(tarea => ({ ...tarea, vencimiento: new Date(tarea.vencimiento) })));
-  };
-  
-  useEffect(() => {
-    getTareas();
-  }, []);
-  
-  const handleFinalizar = async (id, finalizada) => {
-    await finalizarTarea(id, finalizada);
-    getTareas();
-  };
 
-  const handleDelete = async (id) => {
-    await eliminarTarea(id);
-    getTareas();
-}
-  
+  useEffect(() => {
+    getTareas().then(setTareas);
+  }, []);
+
+ const marcarComoVencida = async (id) => {
+  await finalizarTarea(id);
+  setTareas(await getTareas());
+};
+  function actualizar(operacion) {
+    return async function accionConActualizacion(...args) {
+      await operacion(...args);
+      setTareas(await getTareas());
+    };
+  }
+
   return (
-    <div className='card'>
-      <Formulario onSubmit={crearTarea}/>
-      <ListadoTareas tareas={tareas} onFinalizar={handleFinalizar} onDelete={handleDelete} />
+    <div className="card">
+      <Formulario onSubmit={actualizar(crearTarea)} />
+      <ListadoTareas
+        tareas={tareas}
+        onFinalizar={actualizar(finalizarTarea)}
+        onDelete={actualizar(eliminarTarea)}
+        marcarComoVencida={marcarComoVencida}
+      />
     </div>
   );
 }
-
-
