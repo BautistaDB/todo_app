@@ -1,41 +1,46 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Formulario } from './Form';
 import './App.css'
+import { ListadoTareas } from './ListaTareas';
+import { crearTarea } from './lib';
+import { finalizarTarea } from './lib';
+import { eliminarTarea } from './lib';
 
 /**
  * @typedef {Object} Tarea
  * @property {string} titulo
  * @property {string} descripcion - Opcional (quedaría como string vacío)
  * @property {boolean} finalizada
+ * @property {Date} vencimiento 
  */
 
 export function App() {
   const [tareas, setTareas] = useState([]);
+  
+  const getTareas = async () => {
+    const res = await fetch("http://localhost:3000/tareas");
+    const data = await res.json();
+    setTareas(data.map(tarea => ({ ...tarea, vencimiento: new Date(tarea.vencimiento) })));
+  };
+  
+  useEffect(() => {
+    getTareas();
+  }, []);
+  
+  const handleFinalizar = async (id, finalizada) => {
+    await finalizarTarea(id, finalizada);
+    getTareas();
+  };
 
-  console.log(tareas);
-
-function crearTarea({titulo, descripcion, finalizada}){
-    setTareas([...tareas, { titulo, descripcion, finalizada }]);
-  }
-
+  const handleDelete = async (id) => {
+    await eliminarTarea(id);
+    getTareas();
+}
+  
   return (
     <div className='card'>
       <Formulario onSubmit={crearTarea}/>
-      <div className='tarea'>
-      </div>
-      {/*
-        * Botón + Modal - Formulario de creación
-        * - Al clickear el botón "+" mostrar un modal con un formulario
-        * - El formulario deberá tener los botones "Guardar" y Cancelar
-        * - Al guardar, deberá cerrarse el formulario y agregarse la tarea al array de toDos
-        */}
-
-      
-      {/*
-        * Listado de tareas
-        * - Mostrar todos las tareas
-        * - Pasar la tarea a finalizada al hacerle click
-        */}
+      <ListadoTareas tareas={tareas} onFinalizar={handleFinalizar} onDelete={handleDelete} />
     </div>
   );
 }
