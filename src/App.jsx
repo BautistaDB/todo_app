@@ -2,7 +2,10 @@ import "./App.css";
 import { useState, useEffect } from "react";
 import { Formulario } from "./Form";
 import { ListadoTareas } from "./ListaTareas";
+import Tarea from "./Tarea.jsx";
 import { crearTarea, finalizarTarea, eliminarTarea, getTareas } from "./lib";
+import { usePaginacion } from "./hooks/usePaginacion.js";
+import { Paginador } from "./Paginador.jsx";
 
 /**
  * @typedef {Object} Tarea
@@ -14,15 +17,12 @@ import { crearTarea, finalizarTarea, eliminarTarea, getTareas } from "./lib";
 
 export function App() {
   const [tareas, setTareas] = useState([]);
+  const paginacion = usePaginacion("http://localhost:3000/tareas");
 
   useEffect(() => {
     getTareas().then(setTareas);
   }, []);
 
- const marcarComoVencida = async (id) => {
-  await finalizarTarea(id);
-  setTareas(await getTareas());
-};
   function actualizar(operacion) {
     return async function accionConActualizacion(...args) {
       await operacion(...args);
@@ -37,8 +37,8 @@ export function App() {
         tareas={tareas}
         onFinalizar={actualizar(finalizarTarea)}
         onDelete={actualizar(eliminarTarea)}
-        marcarComoVencida={marcarComoVencida}
       />
+      <Paginador {...paginacion} />
     </div>
   );
 }

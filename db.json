@@ -1,5 +1,25 @@
 {
   "tareas": [
-
+    {
+      "id": "029e",
+      "titulo": "111",
+      "descripcion": "",
+      "finalizada": true,
+      "vencimiento": "2025-08-30T13:16:00.000Z"
+    },
+    {
+      "id": "93e7",
+      "titulo": "2",
+      "descripcion": "",
+      "finalizada": false,
+      "vencimiento": "2025-08-22T13:19:00.000Z"
+    },
+    {
+      "id": "2d24",
+      "titulo": "3",
+      "descripcion": "",
+      "finalizada": false,
+      "vencimiento": "2025-08-22T13:19:00.000Z"
+    }
   ]
 }
