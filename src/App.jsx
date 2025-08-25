@@ -5,6 +5,7 @@ import Tarea from "./Tarea.jsx";
 import { crearTarea, finalizarTarea, eliminarTarea, TAREAS_ENDPOINT } from "./lib";
 import { usePaginacion } from "./hooks/usePaginacion.js";
 import { Paginador } from "./Paginador.jsx";
+import Filtrador from "./Filtrador.jsx";
 
 /**
  * @typedef {Object} Tarea
@@ -14,10 +15,11 @@ import { Paginador } from "./Paginador.jsx";
  * @property {Date} vencimiento
  */
 
-export function App() {
-  const { data, ...paginacion} = usePaginacion(TAREAS_ENDPOINT);
 
-  console.log(paginacion);
+const extraSearchParams = { _sort: "vencimiento"};
+
+export function App() {
+  const { data, ...paginacion} = usePaginacion(TAREAS_ENDPOINT, { extraSearchParams });
 
   function actualizar(operacion) {
     return async function accionConActualizacion(...args) {
@@ -29,6 +31,7 @@ export function App() {
   return (
     <div className="card">
       <Formulario onSubmit={actualizar(crearTarea)} />
+      <Filtrador />
       <ListadoTareas
         tareas={data}
         onFinalizar={actualizar(finalizarTarea)}
