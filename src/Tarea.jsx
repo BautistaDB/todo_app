@@ -20,7 +20,7 @@ export default function Tarea({
       };
     }
   }, [vencimientoMilis, setRender]);
-console.dir(vencimiento)
+  
   return (
     <div
       className={clsx(

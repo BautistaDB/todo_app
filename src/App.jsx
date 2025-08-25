@@ -18,6 +18,9 @@ import { Paginador } from "./Paginador.jsx";
 export function App() {
   const [tareas, setTareas] = useState([]);
   const paginacion = usePaginacion("http://localhost:3000/tareas");
+  // http://localhost:3000/tareas?_page=1&_per_page=3
+
+  console.log(paginacion);
 
   useEffect(() => {
     getTareas().then(setTareas);
@@ -38,7 +41,7 @@ export function App() {
         onFinalizar={actualizar(finalizarTarea)}
         onDelete={actualizar(eliminarTarea)}
       />
-      <Paginador {...paginacion} />
+      <Paginador {...paginacion}  />
     </div>
   );
 }

@@ -127,3 +127,11 @@ form button:hover {
   background: #fee2e2;
   border: 1px solid #ef4444;
 }
+
+.numPagina{
+  padding: 5px 10px;
+  background-color: #1500f7;
+  border-radius: 5px;
+  cursor: pointer;
+
+}
