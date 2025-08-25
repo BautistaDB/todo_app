@@ -1,26 +1,45 @@
-export function Paginador({ pagina, ultimaPagina, haySiguiente, hayAnterior, siguiente, anterior, irAPagina }) {
-    return (
-      <>
-        <div className="paginador">
-          
-          <button onClick={anterior} disabled={!hayAnterior()}>
-            Anterior
-          </button>
+import "./css/Paginador.css";
+import { Spinner } from "./Spinner";
 
-          {Array.from({ length: ultimaPagina }, (_, i) => i + 1).map((num) => (
-            <button className="numPagina"
-            key={num}
-            onClick={() => irAPagina(num)}
-            >
-              {num}
-            </button>
-          ))}
+export function Paginador({
+  pagina,
+  ultimaPagina,
+  haySiguiente,
+  hayAnterior,
+  siguiente,
+  anterior,
+  irAPagina,
+  pendiente,
+}) {
+  return (
+    <>
+      <div className="paginador">
+        <button onClick={anterior} disabled={!hayAnterior() || pendiente}>
+          Anterior
+        </button>
 
-          <button onClick={siguiente} disabled={!haySiguiente()}>
-            Siguiente
-          </button>
-        </div>
-          Página {pagina} de {ultimaPagina}
-      </>
-    );
+        {pendiente ? (
+          <Spinner />
+        ) : (
+          Array.from({ length: ultimaPagina }, (_, i) => i + 1).map((num) =>
+            num === pagina ? (
+              pagina
+            ) : (
+              <button
+                className="numPagina"
+                key={num}
+                onClick={() => irAPagina(num)}
+              >
+                {num}
+              </button>
+            )
+          )
+        )}
+
+        <button onClick={siguiente} disabled={!haySiguiente() || pendiente}>
+          Siguiente
+        </button>
+      </div>
+    </>
+  );
 }

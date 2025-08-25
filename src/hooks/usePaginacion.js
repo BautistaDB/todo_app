@@ -8,25 +8,34 @@ export function usePaginacion(
     () => new URLSearchParams(extraSearchParams),
     [extraSearchParams]
   );
+  const [render, setRender] = useState(Symbol());
   const [pendiente, startTransition] = useTransition();
   const [pagina, setPagina] = useState(paginaInicial ?? 1);
   const [ultimaPagina, setUltimaPagina] = useState();
+  /**
+   * @type {[data: Tarea[], setData: React.Dispatch<React.StateAction<Tareas[]>>]}
+   */
   const [data, setData] = useState(cache ?? []);
 
   useEffect(() => {
     startTransition(() => {
       searchParams.set("_page", pagina);
-      searchParams.set("_per_page", offset ?? 5); //json server solo acepta _limit??
+      searchParams.set("_per_page", offset ?? 5);
       return fetch(urlBase + "?" + searchParams.toString())
         .then((res) => res.json())
         .then(({ last, data }) =>
           startTransition(() => {
-            setData(data);
+            setData(
+              data.map((tarea) => ({
+                ...tarea,
+                vencimiento: new Date(tarea.vencimiento),
+              }))
+            );
             setUltimaPagina(last);
           })
         );
     });
-  }, [pagina, offset, urlBase, searchParams]);
+  }, [pagina, offset, urlBase, searchParams, render]);
 
   function siguiente() {
     if (pagina < ultimaPagina) {
@@ -54,6 +63,10 @@ export function usePaginacion(
     }
   }
 
+  function actualizar() {
+    setRender(Symbol());
+  }
+
   return {
     data,
     pagina,
@@ -65,5 +78,6 @@ export function usePaginacion(
     anterior,
     hayAnterior,
     irAPagina,
+    actualizar,
   };
 }
